@@ -4,14 +4,21 @@ using System.Collections;
 
 public class BoardSetup : MonoBehaviour
 {
-    private const int Columns = 7;
-    private const int Rows = 6;
+    public int Columns = 7;
+    public int Rows = 6;
 
-    private const float CellSize = 0.9f;
-    private const float Spacing = 0.35f;
+    public float CellSize = 0.9f;
+    public float Spacing = 0.35f;
 
-    private Sprite circleSprite;
+    public Sprite CircleSprite { get; private set; }
     private Sprite squareSprite;
+
+    public static BoardSetup Instance;
+    private void Awake()
+    {
+        Instance = this;
+    }
+
 
     void Start()
     {
@@ -55,12 +62,13 @@ public class BoardSetup : MonoBehaviour
 
         circleTexture.Apply();
 
-        circleSprite = Sprite.Create(
+        CircleSprite = Sprite.Create(
             circleTexture,
             new Rect(0, 0, textureSize, textureSize),
             new Vector2(0.5f, 0.5f)
         );
     }
+
 
     void CreateBoard()
     {
@@ -87,14 +95,18 @@ public class BoardSetup : MonoBehaviour
 
                 float y = row * (CellSize + Spacing) - totalHeight / 2f + CellSize / 2f;
 
-                GameObject slot = new GameObject(  "Slot_" + col + "_" + row );
+                GameObject slot = new GameObject("Slot_" + col + "_" + row);
+
+                CircleCollider2D collider = slot.AddComponent<CircleCollider2D>();
+
+                SlotClickHandler clickHandler = slot.AddComponent<SlotClickHandler>();
+
+                clickHandler.column = col;
 
                 SpriteRenderer renderer = slot.AddComponent<SpriteRenderer>();
 
-                renderer.sprite = circleSprite;
+                renderer.sprite = CircleSprite;
                 renderer.color = new Color(0.28f, 0.12f, 0.05f);
-
-                CircleCollider2D collider = slot.AddComponent<CircleCollider2D>();
 
                 slot.transform.position = new Vector3(x, y, -0.1f);
 
@@ -102,5 +114,18 @@ public class BoardSetup : MonoBehaviour
             }
         }
 
+
+    }
+    public Vector3 GetCellPosition(int column, int row)
+    {
+        float totalWidth = Columns * CellSize + (Columns - 1) * Spacing;
+
+        float totalHeight = Rows * CellSize + (Rows - 1) * Spacing;
+
+        float x = column * (CellSize + Spacing) - totalWidth / 2f + CellSize / 2f;
+
+        float y = row * (CellSize + Spacing) - totalHeight / 2f + CellSize / 2f;
+
+        return new Vector3(x, y, -0.2f);
     }
 }
