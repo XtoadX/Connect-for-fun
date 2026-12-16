@@ -10,6 +10,8 @@ public class ConnectFourFunUi : MonoBehaviour
     private Label turnLabel;
     private Button restartButton;
 
+    private bool buttonConnected = false;
+
     private void Awake()
     {
         uiDocument = GetComponent<UIDocument>();
@@ -17,25 +19,68 @@ public class ConnectFourFunUi : MonoBehaviour
 
     private void Start()
     {
-        VisualElement root = uiDocument.rootVisualElement;
+        EnsureUIReady();
+    }
 
-        turnLabel = root.Q<Label>("turn-label");
-        restartButton = root.Q<Button>("restart-button");
+    private void EnsureUIReady()
+    {
+        if (uiDocument == null)
+            uiDocument = GetComponent<UIDocument>();
 
-        if (turnLabel == null || restartButton == null)
+        if (uiDocument == null)
         {
-            UnityEngine.Debug.LogError("UI elements could not be found!");
+            UnityEngine.Debug.LogError(
+                "UI Document is missing!"
+            );
             return;
         }
 
-        restartButton.clicked += OnRestartClicked;
+        VisualElement root =
+            uiDocument.rootVisualElement;
 
-        // Hide restart button at the beginning.
-        restartButton.style.display = DisplayStyle.None;
+        if (root == null)
+            return;
+
+        if (turnLabel == null)
+            turnLabel = root.Q<Label>("turn-label");
+
+        if (restartButton == null)
+            restartButton = root.Q<Button>("restart-button");
+
+        if (turnLabel == null)
+        {
+            UnityEngine.Debug.LogError(
+                "Could not find turn-label in UXML!"
+            );
+        }
+
+        if (restartButton == null)
+        {
+            UnityEngine.Debug.LogError(
+                "Could not find restart-button in UXML!"
+            );
+        }
+
+        if (restartButton != null && !buttonConnected)
+        {
+            restartButton.clicked += OnRestartClicked;
+
+            restartButton.style.display =
+                DisplayStyle.None;
+
+            buttonConnected = true;
+        }
     }
+
+    // UPDATE PLAYER TURN
 
     public void UpdateTurn(int player)
     {
+        EnsureUIReady();
+
+        if (turnLabel == null)
+            return;
+
         turnLabel.style.display = DisplayStyle.Flex;
 
         if (player == 1)
@@ -49,12 +94,23 @@ public class ConnectFourFunUi : MonoBehaviour
             turnLabel.style.color = Color.yellow;
         }
 
-        // Hide restart button while playing.
-        restartButton.style.display = DisplayStyle.None;
+        // Hide restart button during gameplay.
+        if (restartButton != null)
+        {
+            restartButton.style.display =
+                DisplayStyle.None;
+        }
     }
+
+    // SHOW WINNER
 
     public void ShowWinner(int player)
     {
+        EnsureUIReady();
+
+        if (turnLabel == null)
+            return;
+
         turnLabel.text = player == 1
             ? "RED PLAYER WINS!"
             : "YELLOW PLAYER WINS!";
@@ -63,27 +119,55 @@ public class ConnectFourFunUi : MonoBehaviour
             ? Color.red
             : Color.yellow;
 
-        // Show restart button after winning.
-        restartButton.style.display = DisplayStyle.Flex;
+        // Show restart button.
+        if (restartButton != null)
+        {
+            restartButton.style.display =
+                DisplayStyle.Flex;
+        }
     }
+
+    // SHOW DRAW
 
     public void ShowDraw()
     {
+        EnsureUIReady();
+
+        if (turnLabel == null)
+            return;
+
         turnLabel.text = "IT'S A DRAW!";
         turnLabel.style.color = Color.white;
 
-        // Show restart button after a draw.
-        restartButton.style.display = DisplayStyle.Flex;
+        // Show restart button.
+        if (restartButton != null)
+        {
+            restartButton.style.display =
+                DisplayStyle.Flex;
+        }
     }
+
+    // RESTART BUTTON
 
     private void OnRestartClicked()
     {
-        GameManager.Instance.RestartGame();
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RestartGame();
+        }
+        else
+        {
+            UnityEngine.Debug.LogError(
+                "GameManager instance not found!"
+            );
+        }
     }
 
     private void OnDestroy()
     {
-        if (restartButton != null)
+        if (restartButton != null && buttonConnected)
+        {
             restartButton.clicked -= OnRestartClicked;
+        }
     }
 }

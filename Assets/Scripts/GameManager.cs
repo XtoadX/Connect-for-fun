@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +19,12 @@ public class GameManager : MonoBehaviour
     private int currentPlayer = 1;
 
     private bool gameOver = false;
+    private bool isAnimating = false;
+
+    [Header("Disc Animation")]
+    [SerializeField] private float animationDuration = 0.4f;
+    [SerializeField] private float dropStartHeight = 2f;
+    [SerializeField] private float bounceHeight = 0.12f;
 
     private Color redColor = Color.red;
     private Color yellowColor = Color.yellow;
@@ -29,21 +36,22 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        if (gameUI == null)
+        if (gameUI != null)
+        {
+            gameUI.UpdateTurn(currentPlayer);
+        }
+        else
         {
             UnityEngine.Debug.LogError(
                 "Game UI is not assigned in GameManager!"
             );
-            return;
         }
-
-        gameUI.UpdateTurn(currentPlayer);
     }
 
     private void Update()
     {
-        // Don't accept input if the game is over.
-        if (gameOver)
+        // Don't accept input if the game is over or animating.
+        if (gameOver || isAnimating)
             return;
 
         if (Mouse.current != null &&
@@ -51,6 +59,9 @@ public class GameManager : MonoBehaviour
         {
             Vector2 mousePosition =
                 Mouse.current.position.ReadValue();
+
+            if (Camera.main == null)
+                return;
 
             Vector3 worldPosition =
                 Camera.main.ScreenToWorldPoint(mousePosition);
@@ -79,7 +90,7 @@ public class GameManager : MonoBehaviour
 
     public void DropDisc(int column)
     {
-        if (gameOver)
+        if (gameOver || isAnimating)
             return;
 
         if (column < 0 || column >= Columns)
@@ -90,48 +101,49 @@ public class GameManager : MonoBehaviour
         {
             if (board[column, row] == 0)
             {
+                // Reserve this board position.
                 board[column, row] = currentPlayer;
 
-                CreateDisc(column, row);
+                // Calculate the final disc position.
+                Vector3 targetPosition =
+                    BoardSetup.Instance.GetCellPosition(column, row);
+
+                // Calculate the starting position above the board.
+                Vector3 startPosition = targetPosition +
+                    Vector3.up *
+                    (dropStartHeight + (Rows - 1 - row) *
+                    (BoardSetup.Instance.CellSize +
+                    BoardSetup.Instance.Spacing));
+
+                // Create the disc above the board.
+                GameObject disc = CreateDisc(
+                    column,
+                    row,
+                    startPosition
+                );
+
+                // Lock player input during animation.
+                isAnimating = true;
+
+                if (SoundManager.Instance != null)
+                {
+                    SoundManager.Instance.PlayDropSound();
+                }
 
                 UnityEngine.Debug.Log(
                     "Player " + currentPlayer +
                     " dropped a disc in column " + column
                 );
 
-                // Check for a winner.
-                if (CheckWin(column, row))
-                {
-                    gameOver = true;
-
-                    gameUI.ShowWinner(currentPlayer);
-
-                    UnityEngine.Debug.Log(
-                        "PLAYER " + currentPlayer + " WINS!"
-                    );
-
-                    return;
-                }
-
-                // Check for a draw.
-                if (CheckDraw())
-                {
-                    gameOver = true;
-
-                    gameUI.ShowDraw();
-
-                    UnityEngine.Debug.Log("IT'S A DRAW!");
-
-                    return;
-                }
-
-                // Switch players.
-                currentPlayer = currentPlayer == 1 ? 2 : 1;
-
-                gameUI.UpdateTurn(currentPlayer);
-
-                UnityEngine.Debug.Log(
-                    "Player " + currentPlayer + "'s turn!"
+                // Start the falling animation.
+                StartCoroutine(
+                    AnimateDisc(
+                        disc,
+                        startPosition,
+                        targetPosition,
+                        column,
+                        row
+                    )
                 );
 
                 return;
@@ -143,7 +155,10 @@ public class GameManager : MonoBehaviour
 
     // CREATE DISC
 
-    private void CreateDisc(int column, int row)
+    private GameObject CreateDisc(
+        int column,
+        int row,
+        Vector3 startPosition)
     {
         GameObject disc = new GameObject(
             "Disc_" + column + "_" + row
@@ -158,13 +173,145 @@ public class GameManager : MonoBehaviour
             ? redColor
             : yellowColor;
 
-        disc.transform.position =
-            BoardSetup.Instance.GetCellPosition(column, row);
+        disc.transform.position = startPosition;
 
         disc.transform.localScale =
             new Vector3(0.85f, 0.85f, 1);
 
         discs[column, row] = disc;
+
+        return disc;
+    }
+
+    // DISC FALL ANIMATION
+
+    private IEnumerator AnimateDisc(
+        GameObject disc,
+        Vector3 startPosition,
+        Vector3 targetPosition,
+        int column,
+        int row)
+    {
+        float fallDuration = animationDuration * 0.85f;
+        float bounceDuration = animationDuration - fallDuration;
+
+        // The disc falls slightly below its final position.
+        Vector3 bounceTarget =
+            targetPosition + Vector3.down * bounceHeight;
+
+        float elapsedTime = 0f;
+
+        // PHASE 1: Falling down.
+
+        while (elapsedTime < fallDuration)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float t = Mathf.Clamp01(
+                elapsedTime / fallDuration
+            );
+
+            // Smooth ease-out movement.
+            float easedT = 1f - Mathf.Pow(1f - t, 3f);
+
+            disc.transform.position = Vector3.Lerp(
+                startPosition,
+                bounceTarget,
+                easedT
+            );
+
+            yield return null;
+        }
+
+        // PHASE 2: Small bounce.
+
+        elapsedTime = 0f;
+
+        while (elapsedTime < bounceDuration)
+        {
+            elapsedTime += Time.deltaTime;
+
+            float t = Mathf.Clamp01(
+                elapsedTime / bounceDuration
+            );
+
+            // Bounce upwards and settle into position.
+            float bounceOffset =
+                -bounceHeight *
+                (1f - t) *
+                Mathf.Cos(t * Mathf.PI * 2f);
+
+            disc.transform.position =
+                targetPosition + Vector3.up * bounceOffset;
+
+            yield return null;
+        }
+
+        // Make sure the disc ends exactly in its slot.
+        disc.transform.position = targetPosition;
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayLandSound();
+        }
+
+        // Animation finished.
+        isAnimating = false;
+
+        UnityEngine.Debug.Log(
+            "Disc animation finished!"
+        );
+
+        // Now check the game result.
+        FinishMove(column, row);
+    }
+
+    // FINISH MOVE
+
+    private void FinishMove(int column, int row)
+    {
+        // Check for a winner.
+        if (CheckWin(column, row))
+        {
+            gameOver = true;
+
+            if (gameUI != null)
+                gameUI.ShowWinner(currentPlayer);
+
+            if (SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlayWinSound();
+            }
+
+            UnityEngine.Debug.Log(
+                "PLAYER " + currentPlayer + " WINS!"
+            );
+
+            return;
+        }
+
+        // Check for a draw.
+        if (CheckDraw())
+        {
+            gameOver = true;
+
+            if (gameUI != null)
+                gameUI.ShowDraw();
+
+            UnityEngine.Debug.Log("IT'S A DRAW!");
+
+            return;
+        }
+
+        // Switch players.
+        currentPlayer = currentPlayer == 1 ? 2 : 1;
+
+        if (gameUI != null)
+            gameUI.UpdateTurn(currentPlayer);
+
+        UnityEngine.Debug.Log(
+            "Player " + currentPlayer + "'s turn!"
+        );
     }
 
     // WIN DETECTION
@@ -259,6 +406,14 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        // Stop any ongoing animation.
+        StopAllCoroutines();
+
+        isAnimating = false;
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlayRestartSound();
+        }
         // Destroy all existing discs.
         for (int column = 0; column < Columns; column++)
         {
@@ -267,11 +422,10 @@ public class GameManager : MonoBehaviour
                 if (discs[column, row] != null)
                 {
                     Destroy(discs[column, row]);
-
                     discs[column, row] = null;
                 }
 
-                // Clear the board data.
+                // Clear board data.
                 board[column, row] = 0;
             }
         }
@@ -282,8 +436,11 @@ public class GameManager : MonoBehaviour
         // Allow playing again.
         gameOver = false;
 
+
+
         // Update the UI.
-        gameUI.UpdateTurn(currentPlayer);
+        if (gameUI != null)
+            gameUI.UpdateTurn(currentPlayer);
 
         UnityEngine.Debug.Log(
             "Game restarted! Player 1's turn."
