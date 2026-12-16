@@ -20,10 +20,13 @@ public class SoundManager : MonoBehaviour
 
     [Header("Volume")]
     [Range(0f, 1f)]
-    [SerializeField] private float musicVolume = 0.3f;
+    [SerializeField] private float musicVolume = 0.5f;
 
     [Range(0f, 1f)]
-    [SerializeField] private float soundVolume = 0.8f;
+    [SerializeField] private float soundVolume = 1f;
+
+    public float MusicVolume => musicVolume;
+    public float SoundVolume => soundVolume;
 
     private void Awake()
     {
@@ -34,14 +37,14 @@ public class SoundManager : MonoBehaviour
         }
 
         Instance = this;
+
+        DontDestroyOnLoad(gameObject);
     }
 
     private void Start()
     {
         SetupMusic();
     }
-
-    // BACKGROUND MUSIC
 
     private void SetupMusic()
     {
@@ -71,25 +74,12 @@ public class SoundManager : MonoBehaviour
         );
     }
 
-    // SOUND EFFECTS
-
     private void PlaySound(AudioClip clip)
     {
-        if (sfxSource == null)
-        {
-            UnityEngine.Debug.LogError(
-                "SFX AudioSource is missing!"
-            );
-            return;
-        }
-
-        if (clip == null)
+        if (sfxSource == null || clip == null)
             return;
 
-        sfxSource.PlayOneShot(
-            clip,
-            soundVolume
-        );
+        sfxSource.PlayOneShot(clip, soundVolume);
     }
 
     public void PlayDropSound()
@@ -112,8 +102,6 @@ public class SoundManager : MonoBehaviour
         PlaySound(restartSound);
     }
 
-    // VOLUME CONTROLS
-
     public void SetMusicVolume(float volume)
     {
         musicVolume = Mathf.Clamp01(volume);
@@ -127,21 +115,15 @@ public class SoundManager : MonoBehaviour
         soundVolume = Mathf.Clamp01(volume);
     }
 
-    // MUTE CONTROLS
-
     public void ToggleMusic()
     {
         if (musicSource != null)
-        {
             musicSource.mute = !musicSource.mute;
-        }
     }
 
     public void ToggleSound()
     {
         if (sfxSource != null)
-        {
             sfxSource.mute = !sfxSource.mute;
-        }
     }
 }
