@@ -1,0 +1,46 @@
+
+#game-container {
+    position: absolute;
+    left: 30px;
+    top: 50%;
+    translate: 0 -50%;
+
+    width: 260px;
+
+    justify-content: flex-start;
+    align-items: center;
+
+    padding: 20px;
+}
+
+.title {
+    font-size: 40px;
+    -unity-font-style: bold;
+    color: white;
+
+    margin-bottom: 35px;
+}
+
+.turn-label {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: red;
+
+    white-space: normal;
+    -unity-text-align: middle-center;
+
+    margin-bottom: 25px;
+}
+
+.restart-button {
+    width: 220px;
+    height: 55px;
+
+    background-color: #222222;
+    color: white;
+
+    font-size: 18px;
+    -unity-font-style: bold;
+
+    margin-top: 15px;
+}

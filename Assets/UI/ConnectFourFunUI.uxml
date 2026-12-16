@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/ConnectFourFunUICSS.uss?fileID=7433441132597879392&amp;guid=058e9dc7951cc494dae193505eedbf2d&amp;type=3#ConnectFourFunUICSS"/>
+    <ui:VisualElement name="game-container">
+        <ui:Label name="title-label" text="" class="title"/>
+        <ui:Label name="turn-label" text="" class="turn-label"/>
+        <ui:Button name="restart-button" text="RESTART GAME" enabled="true" class="restart-button" style="visibility: visible; display: none;"/>
+    </ui:VisualElement>
+</ui:UXML>

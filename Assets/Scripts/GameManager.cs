@@ -1,11 +1,12 @@
 
-using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
+
+    public ConnectFourFunUi gameUI;
 
     private const int Columns = 7;
     private const int Rows = 6;
@@ -24,6 +25,19 @@ public class GameManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+    }
+
+    private void Start()
+    {
+        if (gameUI == null)
+        {
+            UnityEngine.Debug.LogError(
+                "Game UI is not assigned in GameManager!"
+            );
+            return;
+        }
+
+        gameUI.UpdateTurn(currentPlayer);
     }
 
     private void Update()
@@ -51,7 +65,9 @@ public class GameManager : MonoBehaviour
 
                 if (slot != null)
                 {
-                    UnityEngine.Debug.Log("Clicked column: " + slot.column);
+                    UnityEngine.Debug.Log(
+                        "Clicked column: " + slot.column
+                    );
 
                     DropDisc(slot.column);
                 }
@@ -59,13 +75,13 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // DROP DISC
+
     public void DropDisc(int column)
     {
-        // Check whether the game has ended.
         if (gameOver)
             return;
 
-        // Check that the column is valid.
         if (column < 0 || column >= Columns)
             return;
 
@@ -74,10 +90,8 @@ public class GameManager : MonoBehaviour
         {
             if (board[column, row] == 0)
             {
-                // Store the current player in the board.
                 board[column, row] = currentPlayer;
 
-                // Create the visual disc.
                 CreateDisc(column, row);
 
                 UnityEngine.Debug.Log(
@@ -85,10 +99,12 @@ public class GameManager : MonoBehaviour
                     " dropped a disc in column " + column
                 );
 
-                // Check if the player has won.
+                // Check for a winner.
                 if (CheckWin(column, row))
                 {
                     gameOver = true;
+
+                    gameUI.ShowWinner(currentPlayer);
 
                     UnityEngine.Debug.Log(
                         "PLAYER " + currentPlayer + " WINS!"
@@ -97,10 +113,12 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
-                // Check if the board is full.
+                // Check for a draw.
                 if (CheckDraw())
                 {
                     gameOver = true;
+
+                    gameUI.ShowDraw();
 
                     UnityEngine.Debug.Log("IT'S A DRAW!");
 
@@ -109,6 +127,8 @@ public class GameManager : MonoBehaviour
 
                 // Switch players.
                 currentPlayer = currentPlayer == 1 ? 2 : 1;
+
+                gameUI.UpdateTurn(currentPlayer);
 
                 UnityEngine.Debug.Log(
                     "Player " + currentPlayer + "'s turn!"
@@ -120,6 +140,8 @@ public class GameManager : MonoBehaviour
 
         UnityEngine.Debug.Log("This column is full!");
     }
+
+    // CREATE DISC
 
     private void CreateDisc(int column, int row)
     {
@@ -179,12 +201,10 @@ public class GameManager : MonoBehaviour
     {
         int count = 1;
 
-        // Count matching discs in one direction.
         count += CountConnected(
             column, row, dx, dy, player
         );
 
-        // Count matching discs in the opposite direction.
         count += CountConnected(
             column, row, -dx, -dy, player
         );
@@ -233,5 +253,40 @@ public class GameManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    // RESTART GAME
+
+    public void RestartGame()
+    {
+        // Destroy all existing discs.
+        for (int column = 0; column < Columns; column++)
+        {
+            for (int row = 0; row < Rows; row++)
+            {
+                if (discs[column, row] != null)
+                {
+                    Destroy(discs[column, row]);
+
+                    discs[column, row] = null;
+                }
+
+                // Clear the board data.
+                board[column, row] = 0;
+            }
+        }
+
+        // Reset the player.
+        currentPlayer = 1;
+
+        // Allow playing again.
+        gameOver = false;
+
+        // Update the UI.
+        gameUI.UpdateTurn(currentPlayer);
+
+        UnityEngine.Debug.Log(
+            "Game restarted! Player 1's turn."
+        );
     }
 }
