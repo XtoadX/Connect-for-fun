@@ -39,6 +39,8 @@ public class SoundManager : MonoBehaviour
         Instance = this;
 
         DontDestroyOnLoad(gameObject);
+
+
     }
 
     private void Start()
@@ -105,7 +107,7 @@ public class SoundManager : MonoBehaviour
     public void SetMusicVolume(float volume)
     {
         musicVolume = Mathf.Clamp01(volume);
-
+        PlayerPrefs.SetFloat("MusicVolume", musicVolume);
         if (musicSource != null)
             musicSource.volume = musicVolume;
     }
@@ -113,6 +115,7 @@ public class SoundManager : MonoBehaviour
     public void SetSoundVolume(float volume)
     {
         soundVolume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat("SoundVolume", soundVolume);
     }
 
     public void ToggleMusic()
