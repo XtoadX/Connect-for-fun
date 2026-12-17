@@ -1,5 +1,7 @@
 
+using System.Reflection.Emit;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
@@ -7,10 +9,14 @@ public class ConnectFourFunUi : MonoBehaviour
 {
     private UIDocument uiDocument;
 
-    private Label turnLabel;
+    private UnityEngine.UIElements.Label turnLabel;
     private Button restartButton;
+    private Button backButton;
 
-    private bool buttonConnected = false;
+    private bool buttonsConnected = false;
+
+    [Header("Scene Settings")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private void Awake()
     {
@@ -29,47 +35,45 @@ public class ConnectFourFunUi : MonoBehaviour
 
         if (uiDocument == null)
         {
-            UnityEngine.Debug.LogError(
-                "UI Document is missing!"
-            );
+            Debug.LogError("UI Document is missing!");
             return;
         }
 
-        VisualElement root =
-            uiDocument.rootVisualElement;
+        VisualElement root = uiDocument.rootVisualElement;
 
         if (root == null)
             return;
 
         if (turnLabel == null)
-            turnLabel = root.Q<Label>("turn-label");
+            turnLabel = root.Q<UnityEngine.UIElements.Label>("turn-label");
 
         if (restartButton == null)
             restartButton = root.Q<Button>("restart-button");
 
+        if (backButton == null)
+            backButton = root.Q<Button>("back-button");
+
         if (turnLabel == null)
-        {
-            UnityEngine.Debug.LogError(
-                "Could not find turn-label in UXML!"
-            );
-        }
+            Debug.LogError("Could not find turn-label in UXML!");
 
         if (restartButton == null)
+            Debug.LogError("Could not find restart-button in UXML!");
+
+        if (backButton == null)
+            Debug.LogError("Could not find back-button in UXML!");
+
+        if (!buttonsConnected)
         {
-            UnityEngine.Debug.LogError(
-                "Could not find restart-button in UXML!"
-            );
+            if (restartButton != null)
+                restartButton.clicked += OnRestartClicked;
+
+            if (backButton != null)
+                backButton.clicked += OnBackClicked;
+
+            buttonsConnected = true;
         }
 
-        if (restartButton != null && !buttonConnected)
-        {
-            restartButton.clicked += OnRestartClicked;
-
-            restartButton.style.display =
-                DisplayStyle.None;
-
-            buttonConnected = true;
-        }
+        HideEndGameButtons();
     }
 
     // UPDATE PLAYER TURN
@@ -85,21 +89,15 @@ public class ConnectFourFunUi : MonoBehaviour
 
         if (player == 1)
         {
-            turnLabel.text = "RED PLAYER'S TURN";
+            turnLabel.text = $"PLAYER {player}'S TURN";
             turnLabel.style.color = Color.red;
         }
         else
         {
-            turnLabel.text = "YELLOW PLAYER'S TURN";
+            turnLabel.text = $"PLAYER {player}'S TURN";
             turnLabel.style.color = Color.yellow;
         }
-
-        // Hide restart button during gameplay.
-        if (restartButton != null)
-        {
-            restartButton.style.display =
-                DisplayStyle.None;
-        }
+        HideEndGameButtons();
     }
 
     // SHOW WINNER
@@ -119,12 +117,7 @@ public class ConnectFourFunUi : MonoBehaviour
             ? Color.red
             : Color.yellow;
 
-        // Show restart button.
-        if (restartButton != null)
-        {
-            restartButton.style.display =
-                DisplayStyle.Flex;
-        }
+        ShowEndGameButtons();
     }
 
     // SHOW DRAW
@@ -139,12 +132,29 @@ public class ConnectFourFunUi : MonoBehaviour
         turnLabel.text = "IT'S A DRAW!";
         turnLabel.style.color = Color.white;
 
-        // Show restart button.
+        ShowEndGameButtons();
+    }
+
+    // SHOW END GAME BUTTONS
+
+    private void ShowEndGameButtons()
+    {
         if (restartButton != null)
-        {
-            restartButton.style.display =
-                DisplayStyle.Flex;
-        }
+            restartButton.style.display = DisplayStyle.Flex;
+
+        if (backButton != null)
+            backButton.style.display = DisplayStyle.Flex;
+    }
+
+    // HIDE END GAME BUTTONS
+
+    private void HideEndGameButtons()
+    {
+        if (restartButton != null)
+            restartButton.style.display = DisplayStyle.None;
+
+        if (backButton != null)
+            backButton.style.display = DisplayStyle.None;
     }
 
     // RESTART BUTTON
@@ -157,17 +167,25 @@ public class ConnectFourFunUi : MonoBehaviour
         }
         else
         {
-            UnityEngine.Debug.LogError(
-                "GameManager instance not found!"
-            );
+            Debug.LogError("GameManager instance not found!");
         }
+    }
+
+    // BACK TO MAIN MENU BUTTON
+
+    private void OnBackClicked()
+    {
+        Debug.Log("Returning to Main Menu...");
+
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 
     private void OnDestroy()
     {
-        if (restartButton != null && buttonConnected)
-        {
+        if (restartButton != null)
             restartButton.clicked -= OnRestartClicked;
-        }
+
+        if (backButton != null)
+            backButton.clicked -= OnBackClicked;
     }
 }

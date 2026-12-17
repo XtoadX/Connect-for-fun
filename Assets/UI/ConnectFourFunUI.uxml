@@ -3,6 +3,7 @@
     <ui:VisualElement name="game-container">
         <ui:Label name="title-label" text="" class="title"/>
         <ui:Label name="turn-label" text="" class="turn-label"/>
-        <ui:Button name="restart-button" text="RESTART GAME" enabled="true" class="restart-button" style="visibility: visible; display: none;"/>
+        <ui:Button name="restart-button" text="RESTART GAME" class="restart-button" style="display: none;"/>
+        <ui:Button name="back-button" text="MAIN MENU" class="restart-button" style="display: none;"/>
     </ui:VisualElement>
 </ui:UXML>
