@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/MainMenuCSS.uss?fileID=7433441132597879392&amp;guid=20bd6a8230b7f264e82070de591f6a41&amp;type=3#MainMenuCSS"/>
-    <ui:VisualElement name="main-menu" class="screen">
+    <ui:VisualElement name="main-menu" class="screen" style="display: flex; background-color: rgba(10, 35, 100, 0);">
         <ui:Label text="CONNECT 4 FUN" class="title"/>
         <ui:Button name="play-button" text="PLAY" class="menu-button"/>
         <ui:Button name="settings-button" text="SETTINGS" class="menu-button"/>
