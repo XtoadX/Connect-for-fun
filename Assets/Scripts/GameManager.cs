@@ -26,6 +26,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float dropStartHeight = 2f;
     [SerializeField] private float bounceHeight = 0.12f;
 
+    [Header("Bot")]
+    [SerializeField] private ConnectFourBot bot;
+    private bool playAgainstBot = true;
+
     private Color redColor = Color.red;
     private Color yellowColor = Color.yellow;
 
@@ -36,8 +40,12 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        
+        playAgainstBot = MainMenuController.PlayAgainstBot;
+
         if (gameUI != null)
         {
+            
             gameUI.UpdateTurn(currentPlayer);
         }
         else
@@ -183,6 +191,28 @@ public class GameManager : MonoBehaviour
         return disc;
     }
 
+    private IEnumerator BotTurn()
+    {
+        isAnimating = true;
+
+        yield return new WaitForSeconds(bot.ThinkingTime);
+
+        if (gameOver)
+        {
+            isAnimating = false;
+            yield break;
+        }
+
+        int column = bot.GetBestMove(board);
+
+        isAnimating = false;
+
+        if (column != -1)
+        {
+            DropDisc(column);
+        }
+    }
+
     // DISC FALL ANIMATION
 
     private IEnumerator AnimateDisc(
@@ -308,6 +338,11 @@ public class GameManager : MonoBehaviour
 
         if (gameUI != null)
             gameUI.UpdateTurn(currentPlayer);
+
+        if (playAgainstBot && currentPlayer == 2)
+        {
+            StartCoroutine(BotTurn());
+        }
 
         UnityEngine.Debug.Log(
             "Player " + currentPlayer + "'s turn!"

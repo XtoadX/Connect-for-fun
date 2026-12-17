@@ -184,6 +184,8 @@ MonoBehaviour:
   animationDuration: 1
   dropStartHeight: 1
   bounceHeight: 0.1
+  bot: {fileID: 1858342143}
+  playAgainstBot: 1
 --- !u!1 &311332977
 GameObject:
   m_ObjectHideFlags: 0
@@ -454,6 +456,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5f6a045cbcada34480184d75df1af7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConnectFourFunUi
+  mainMenuSceneName: MainMenu
 --- !u!114 &1392611027
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -477,6 +480,51 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
+--- !u!1 &1858342142
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1858342144}
+  - component: {fileID: 1858342143}
+  m_Layer: 0
+  m_Name: ConnectFourBot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1858342143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858342142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e87064b8b436c454a9a2d8d5ab3ba261, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConnectFourBot
+  thinkingTime: 1
+--- !u!4 &1858342144
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858342142}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 15.4525, y: -0.59636, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -484,3 +532,4 @@ SceneRoots:
   - {fileID: 1350415380}
   - {fileID: 222464350}
   - {fileID: 311332978}
+  - {fileID: 1858342144}

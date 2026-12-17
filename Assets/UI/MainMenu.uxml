@@ -1,16 +1,50 @@
+
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+
     <Style src="project://database/Assets/UI/MainMenuCSS.uss?fileID=7433441132597879392&amp;guid=20bd6a8230b7f264e82070de591f6a41&amp;type=3#MainMenuCSS"/>
-    <ui:VisualElement name="main-menu" class="screen" style="display: flex; background-color: rgba(10, 35, 100, 0);">
+
+    <!-- MAIN MENU -->
+
+    <ui:VisualElement name="main-menu" class="screen" style="display: flex;">
+
         <ui:Label text="CONNECT 4 FUN" class="title"/>
+
         <ui:Button name="play-button" text="PLAY" class="menu-button"/>
+
         <ui:Button name="settings-button" text="SETTINGS" class="menu-button"/>
+
     </ui:VisualElement>
+
+    <!-- GAME MODE MENU -->
+
+    <ui:VisualElement name="game-mode-menu" class="screen" style="display: none;">
+
+        <ui:Label text="SELECT GAME MODE" class="title"/>
+
+        <ui:Button name="pvp-button" text="PLAYER VS PLAYER" class="menu-button"/>
+
+        <ui:Button name="bot-button" text="PLAYER VS BOT" class="menu-button"/>
+
+        <ui:Button name="mode-back-button" text="BACK" class="menu-button"/>
+
+    </ui:VisualElement>
+
+    <!-- SETTINGS MENU -->
+
     <ui:VisualElement name="settings-menu" class="screen" style="display: none;">
+
         <ui:Label text="SETTINGS" class="title"/>
+
         <ui:Label text="MUSIC VOLUME" class="setting-label"/>
+
         <ui:Slider name="music-slider" low-value="0" high-value="1" value="0.5" class="volume-slider"/>
+
         <ui:Label text="SOUND EFFECTS VOLUME" class="setting-label"/>
+
         <ui:Slider name="sound-slider" low-value="0" high-value="1" value="1" class="volume-slider"/>
+
         <ui:Button name="back-button" text="BACK" class="menu-button"/>
+
     </ui:VisualElement>
+
 </ui:UXML>
